@@ -176,11 +176,16 @@ export function openSheet({ title, body, half = false, onMount = null, onClose =
     ${title ? `<h2 class="f-title f-sheet__title">${esc(title)}</h2>` : ''}
     <div class="app-sheet-body">${body}</div>`;
   document.body.append(scrim, sheet);
-  // laisse un frame au navigateur pour enregistrer l'état initial avant la transition
-  requestAnimationFrame(() => {
-    scrim.classList.add('f-sheet__scrim--open');
-    sheet.classList.add('f-sheet--open');
-  });
+
+  // Reflow forcé plutôt que requestAnimationFrame : rAF ne se déclenche pas quand
+  // la page ne compose pas d'images, et la sheet resterait alors hors écran.
+  void sheet.offsetHeight;
+  scrim.classList.add('f-sheet__scrim--open');
+  sheet.classList.add('f-sheet--open');
+
+  // Safari iOS n'envoie pas de `click` aux <div> ordinaires : sans pointerdown,
+  // tapoter à côté de la sheet ne la fermerait pas sur iPhone.
+  scrim.addEventListener('pointerdown', (e) => { e.preventDefault(); closeSheet(); });
   scrim.addEventListener('click', () => closeSheet());
   sheetState = { scrim, sheet, onClose };
   if (onMount) onMount(sheet);
@@ -302,6 +307,85 @@ export function bindSteppers(root, onChange) {
     };
     attachEdit();
   });
+}
+
+/* ---------------------------------------------------------------- glisser-déposer */
+
+/** Poignée de saisie, à placer dans chaque ligne réordonnable. */
+export function dragHandle() {
+  return `<span class="app-handle" data-handle aria-label="Déplacer" role="button" tabindex="0">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M5 9h14M5 15h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+    </svg></span>`;
+}
+
+/**
+ * Rend une liste réordonnable au doigt. Les lignes sont réarrangées en direct
+ * pendant le glissé ; `onDrop(from, to)` n'est appelé qu'au relâchement, et c'est
+ * lui qui persiste. Le rendu suivant repart de l'état, pas du DOM manipulé ici.
+ */
+export function makeSortable(container, { itemSelector, onDrop }) {
+  if (!container) return;
+  let dragged = null;
+  let originIndex = 0;
+  let anchorY = 0;
+
+  const items = () => [...container.querySelectorAll(itemSelector)];
+
+  const onDown = (e) => {
+    const handle = e.target.closest('[data-handle]');
+    if (!handle || !container.contains(handle)) return;
+    const item = handle.closest(itemSelector);
+    if (!item) return;
+    e.preventDefault();
+    dragged = item;
+    originIndex = items().indexOf(item);
+    anchorY = e.clientY;
+    item.classList.add('app-drag');
+    handle.setPointerCapture(e.pointerId);
+    haptic('tick');
+  };
+
+  const onMove = (e) => {
+    if (!dragged) return;
+    e.preventDefault();
+    dragged.style.transform = `translateY(${e.clientY - anchorY}px)`;
+
+    for (const other of items()) {
+      if (other === dragged) continue;
+      const r = other.getBoundingClientRect();
+      const middle = r.top + r.height / 2;
+      const draggedIsAfter = Boolean(
+        other.compareDocumentPosition(dragged) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      if (e.clientY < middle && draggedIsAfter) {
+        container.insertBefore(dragged, other);
+      } else if (e.clientY > middle && !draggedIsAfter) {
+        container.insertBefore(dragged, other.nextSibling);
+      } else {
+        continue;
+      }
+      anchorY = e.clientY;
+      dragged.style.transform = '';
+      haptic('tick');
+      break;
+    }
+  };
+
+  const onUp = () => {
+    if (!dragged) return;
+    const node = dragged;
+    dragged = null;
+    node.style.transform = '';
+    node.classList.remove('app-drag');
+    const to = items().indexOf(node);
+    if (to >= 0 && to !== originIndex && onDrop) onDrop(originIndex, to);
+  };
+
+  container.addEventListener('pointerdown', onDown);
+  container.addEventListener('pointermove', onMove);
+  container.addEventListener('pointerup', onUp);
+  container.addEventListener('pointercancel', onUp);
 }
 
 export const stepperValue = (root, name) => {

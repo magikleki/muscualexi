@@ -2,11 +2,12 @@
    Un seul bouton primaire à l'écran — celui de l'exercice en cours. */
 
 import {
-  state, emit, sessionById, exerciseById, sortedExercises, addBlock, removeBlock,
-  addSet, updateSet, removeSet, setBlockNote, finishSession, deleteSession, GROUPS,
+  state, emit, sessionById, exerciseById, sortedExercises, lastPerformance,
+  addBlock, removeBlock, moveBlock, addSet, updateSet, removeSet, setBlockNote,
+  finishSession, deleteSession, GROUPS,
 } from '../store.js';
 import * as ui from '../ui.js';
-import { fmtKg, fmtDate, fmtElapsed } from '../format.js';
+import { fmtKg, fmtDate, fmtElapsed, fmtAgo } from '../format.js';
 import { effectiveLoad, bestLoadBefore, sessionRecords, sessionSetCount } from '../stats.js';
 
 let focusBySession = {};
@@ -48,11 +49,37 @@ export function kindHint(ex) {
   return '';
 }
 
+/**
+ * Suggestion de charge : si la dernière fois toutes les séries ont tenu la même
+ * charge sans perdre de répétitions, on propose le cran du dessus.
+ * Renvoie null dès qu'il y a le moindre doute.
+ */
+export function suggestLoad(ex, sessionId) {
+  if (!ex) return null;
+  const last = lastPerformance(ex.id, sessionId);
+  if (!last || last.sets.length < 2) return null;
+
+  const first = last.sets[0];
+  if (ex.kind === 'bodyweight' && first.w === 0) return null;
+  const clean = last.sets.every((s) => s.w === first.w && s.r >= first.r);
+  if (!clean) return null;
+
+  const step = ex.step > 0 ? ex.step : 2.5;
+  const to = ex.kind === 'assisted' ? Math.max(0, first.w - step) : first.w + step;
+  if (to === first.w) return null;
+  return { from: first.w, to, sets: last.sets, ts: last.ts };
+}
+
 /* ---------------------------------------------------------------- vue */
 
 export function view(params) {
   const session = sessionById(params.id);
-  if (!session) return { title: 'Séance', eyebrow: '', actions: '', html: ui.empty({ title: 'Séance introuvable.', body: 'Elle a peut-être été supprimée.' }) };
+  if (!session) {
+    return {
+      title: 'Séance', eyebrow: '', actions: '',
+      html: ui.empty({ title: 'Séance introuvable.', body: 'Elle a peut-être été supprimée.' }),
+    };
+  }
 
   const focus = focusIndex(session);
 
@@ -62,7 +89,13 @@ export function view(params) {
     eyebrowHtml: true,
     actions: `<button type="button" class="app-appbar-btn" data-act="finish">Terminer</button>`,
     html: `
-      ${session.blocks.length ? session.blocks.map((b, i) => (i === focus ? activeBlock(b, i, session) : restingBlock(b, i))).join('') : emptyBlocks()}
+      ${session.blocks.length
+        ? `<div data-sortable>${session.blocks.map((b, i) => `
+            <div class="app-sortrow app-mt2" data-i="${i}">
+              ${ui.dragHandle()}
+              <div class="app-sortrow__body">${i === focus ? activeBlock(b, i, session) : restingBlock(b, i)}</div>
+            </div>`).join('')}</div>`
+        : emptyBlocks()}
       <div class="app-mt3 app-stack--tight">
         ${ui.button('Ajouter un exercice', { variant: 'secondary', size: 'lg', act: 'add-exercise', iconName: 'plus' })}
         ${ui.button('Abandonner la séance', { variant: 'ghost', size: 'lg', act: 'cancel' })}
@@ -72,10 +105,7 @@ export function view(params) {
 }
 
 function emptyBlocks() {
-  return ui.empty({
-    title: 'Séance vide.',
-    body: 'Ajoute un premier exercice pour commencer.',
-  });
+  return ui.empty({ title: 'Séance vide.', body: 'Ajoute un premier exercice pour commencer.' });
 }
 
 function activeBlock(block, index, session) {
@@ -88,10 +118,23 @@ function activeBlock(block, index, session) {
   const ref = block.sets[nextIdx >= 0 ? nextIdx : total - 1] || { w: 20, r: 10 };
   const step = ex ? ex.step : 2.5;
 
+  const last = lastPerformance(block.exerciseId, session.id);
+  const sugg = suggestLoad(ex, session.id);
+  // Le programme fait foi quand la séance en vient. Hors programme, la charge de la
+  // séance type n'est qu'un point de départ : la suggestion la remplace.
+  const planned = Boolean(session.programId);
+  const startW = !planned && sugg && !block.sets.some((s) => s.done) ? sugg.to : ref.w;
+
   return `<section class="f-card f-card--accent" data-block="${index}">
     ${ui.eyebrow(allDone ? `${total} séries — terminé` : `Série ${current} sur ${total}`)}
     <h2 class="f-title app-mt1">${ui.esc(name)}</h2>
     ${kindHint(ex) ? `<p class="f-body app-small">${ui.esc(kindHint(ex))}</p>` : ''}
+    ${last ? `<p class="f-body app-small app-mt2">Dernière fois — ${fmtAgo(last.ts).toLowerCase()} : ${
+      last.sets.map((s) => `${setPrimaryText(ex, s)} × ${s.r}`).join(' · ')
+    }</p>` : ''}
+    ${sugg ? `<p class="f-body app-small app-hint">${planned
+      ? `Le programme prévoit ${fmtKg(ref.w)} kg. Toutes tes séries sont passées la dernière fois.`
+      : `Toutes tes séries sont passées : ${fmtKg(sugg.from)} → ${fmtKg(sugg.to)} kg proposé.`}</p>` : ''}
     ${block.note ? `<p class="f-body app-note-line app-mt2">${ui.esc(block.note)}</p>` : ''}
 
     <div class="app-sets app-mt3">
@@ -106,7 +149,7 @@ function activeBlock(block, index, session) {
     </div>
 
     <div class="app-stack--tight app-mt3">
-      ${ui.stepper({ name: 'w', label: loadLabel(ex), value: ref.w, unit: 'kg', step, min: 0, decimals: 2 })}
+      ${ui.stepper({ name: 'w', label: loadLabel(ex), value: startW, unit: 'kg', step, min: 0, decimals: 2 })}
       ${ui.stepper({ name: 'r', label: 'Répétitions', value: ref.r, unit: 'reps', step: 1, min: 1, decimals: 0 })}
     </div>
 
@@ -126,7 +169,7 @@ function restingBlock(block, index) {
   const ex = exerciseById(block.exerciseId);
   const done = block.sets.filter((s) => s.done).length;
   const total = block.sets.length;
-  return `<button type="button" class="f-card f-card--interactive app-mt2 app-resting" data-act="focus" data-block="${index}">
+  return `<button type="button" class="f-card f-card--interactive app-resting" data-act="focus" data-block="${index}">
     <span class="app-row-between">
       <span>
         <span class="f-label app-block">${ui.esc(ex ? ex.name : 'Exercice supprimé')}</span>
@@ -137,6 +180,22 @@ function restingBlock(block, index) {
         : ui.icon('chevron', 20, 'var(--f-ink-400)')}
     </span>
   </button>`;
+}
+
+/* ---------------------------------------------------------------- écran allumé */
+
+let wakeLock = null;
+
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+  } catch (e) { /* refusé ou non supporté : la séance fonctionne quand même */ }
+}
+
+function releaseAwake() {
+  if (!wakeLock) return;
+  try { wakeLock.release(); } catch (e) { /* déjà relâché */ }
+  wakeLock = null;
 }
 
 /* ---------------------------------------------------------------- interactions */
@@ -153,6 +212,22 @@ export function mount(root, params, nav) {
 
   ui.bindSteppers(root, null);
 
+  ui.makeSortable(root.querySelector('[data-sortable]'), {
+    itemSelector: '.app-sortrow',
+    onDrop: async (from, to) => {
+      const focus = focusIndex(session);
+      // le focus suit l'exercice déplacé
+      if (focus === from) focusBySession[session.id] = to;
+      else if (from < focus && to >= focus) focusBySession[session.id] = focus - 1;
+      else if (from > focus && to <= focus) focusBySession[session.id] = focus + 1;
+      await moveBlock(session.id, from, to);
+    },
+  });
+
+  keepAwake();
+  const onVisible = () => { if (document.visibilityState === 'visible') keepAwake(); };
+  document.addEventListener('visibilitychange', onVisible);
+
   const onClick = async (e) => {
     const btn = e.target.closest('[data-act]');
     if (!btn || !root.contains(btn)) return;
@@ -161,9 +236,9 @@ export function mount(root, params, nav) {
 
     if (act === 'focus') {
       focusBySession[session.id] = bi;
-      nav('session', params);
+      emit();
     } else if (act === 'validate') {
-      await validate(root, session, bi, nav, params);
+      await validate(root, session, bi);
     } else if (act === 'add-set') {
       await addSet(session.id, bi);
     } else if (act === 'edit-set') {
@@ -194,8 +269,7 @@ export function mount(root, params, nav) {
   // le bouton « Terminer » vit dans l'appbar, hors de root
   const appbar = document.getElementById('appbar');
   const onAppbar = async (e) => {
-    const btn = e.target.closest('[data-act="finish"]');
-    if (!btn) return;
+    if (!e.target.closest('[data-act="finish"]')) return;
     await finish(session, nav);
   };
   appbar.addEventListener('click', onAppbar);
@@ -204,10 +278,12 @@ export function mount(root, params, nav) {
     clearInterval(timer);
     root.removeEventListener('click', onClick);
     appbar.removeEventListener('click', onAppbar);
+    document.removeEventListener('visibilitychange', onVisible);
+    releaseAwake();
   };
 }
 
-async function validate(root, session, blockIndex, nav, params) {
+async function validate(root, session, blockIndex) {
   const block = session.blocks[blockIndex];
   if (!block) return;
   const ex = exerciseById(block.exerciseId);
@@ -276,6 +352,7 @@ async function finish(session, nav) {
   const records = sessionRecords(session, bodyweight);
   const finished = await finishSession(session.id);
   delete focusBySession[session.id];
+  releaseAwake();
   ui.haptic(records.length ? 'success' : 'confirm');
 
   ui.openSheet({
@@ -391,7 +468,7 @@ function openExercisePicker(session) {
 
   ui.openSheet({
     title: 'Ajouter un exercice',
-    body: `<input type="search" class="app-field" data-search placeholder="Chercher un exercice" data-autofocus="no">
+    body: `<input type="search" class="app-field" data-search placeholder="Chercher un exercice">
       <div data-results>${render('')}</div>`,
     onMount: (sheet) => {
       const search = sheet.querySelector('[data-search]');

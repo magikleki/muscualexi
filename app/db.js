@@ -1,9 +1,19 @@
 /* Accès IndexedDB. Aucune logique métier ici : uniquement lire, écrire, effacer.
-   Tout reste sur l'appareil, aucune requête réseau. */
+   Tout reste sur l'appareil, aucune requête réseau.
+
+   Historique du schéma
+   --------------------
+   v1 : exercises · programs (modèles de séance) · sessions · settings
+   v2 : le vocabulaire change. Un « programme » devient un plan sur plusieurs
+        semaines ; les anciens modèles deviennent des « séances ».
+        - nouveau magasin `workouts`, qui reçoit le contenu de l'ancien `programs`
+        - `programs` est vidé puis réutilisé pour les plans pluri-hebdomadaires
+        - `sessions.programId` devient `sessions.workoutId`
+*/
 
 const NAME = 'fonte';
-const VERSION = 1;
-export const STORES = ['exercises', 'programs', 'sessions', 'settings'];
+const VERSION = 2;
+export const STORES = ['exercises', 'workouts', 'programs', 'sessions', 'settings'];
 
 let handle = null;
 
@@ -11,21 +21,50 @@ export function open() {
   if (handle) return handle;
   handle = new Promise((resolve, reject) => {
     const req = indexedDB.open(NAME, VERSION);
-    req.onupgradeneeded = () => {
+
+    req.onupgradeneeded = (event) => {
       const db = req.result;
+      const tx = req.transaction;
+      const from = event.oldVersion;
+
       if (!db.objectStoreNames.contains('exercises')) db.createObjectStore('exercises', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('programs')) db.createObjectStore('programs', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'k' });
       if (!db.objectStoreNames.contains('sessions')) {
         const s = db.createObjectStore('sessions', { keyPath: 'id' });
         s.createIndex('startedAt', 'startedAt');
       }
-      if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'k' });
+      if (!db.objectStoreNames.contains('workouts')) db.createObjectStore('workouts', { keyPath: 'id' });
+
+      if (from >= 1 && from < 2) migrateToV2(tx);
     };
+
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
     req.onblocked = () => reject(new Error('Base bloquée par un autre onglet.'));
   });
   return handle;
+}
+
+/** Déplace les anciens modèles vers `workouts` et réétiquette les séances enregistrées. */
+function migrateToV2(tx) {
+  const oldPrograms = tx.objectStore('programs');
+  const workouts = tx.objectStore('workouts');
+  const sessions = tx.objectStore('sessions');
+
+  const readPrograms = oldPrograms.getAll();
+  readPrograms.onsuccess = () => {
+    readPrograms.result.forEach((p) => workouts.put(p));
+    oldPrograms.clear();
+  };
+
+  const readSessions = sessions.getAll();
+  readSessions.onsuccess = () => {
+    readSessions.result.forEach((s) => {
+      if (s.workoutId !== undefined) return;
+      sessions.put({ ...s, workoutId: s.programId || null, programId: null, programWeek: null });
+    });
+  };
 }
 
 function run(store, mode, fn) {

@@ -56,6 +56,18 @@ export function view() {
         <p class="f-body app-small app-mt2">Objectif : ${goal} séance${goal > 1 ? 's' : ''} par semaine. Dernière colonne = semaine en cours.</p>
       </div>
 
+      <div class="f-card app-card--flush app-mt3">
+        <button type="button" class="f-row" data-act="open-records">
+          <span class="app-row-icon">${ui.icon('trophy', 20, 'var(--f-pr)')}</span>
+          <span class="app-row-grow">
+            <span class="f-label app-block">Records</span>
+            <span class="f-body app-small">La meilleure série de chaque exercice</span>
+          </span>
+          <span class="f-row__val"></span>
+          ${ui.icon('chevron', 20, 'var(--f-ink-400)')}
+        </button>
+      </div>
+
       <p class="f-eyebrow app-mt4 app-px1">Exercices travaillés</p>
       <div class="f-card app-card--flush app-mt2">
         ${exercises.map(exerciseRow).join('')}
@@ -79,6 +91,7 @@ function exerciseRow({ exercise, lastAt }) {
 
 export function mount(root, params, nav) {
   const onClick = (e) => {
+    if (e.target.closest('[data-act="open-records"]')) { nav('records'); return; }
     const btn = e.target.closest('[data-act="open-ex"]');
     if (!btn) return;
     nav('exercise-detail', { id: btn.dataset.id });

@@ -1,22 +1,26 @@
-/* Accueil : la prochaine séance, la régularité de la semaine, les dernières séances. */
+/* Accueil : ce qu'il y a à faire aujourd'hui, la régularité de la semaine,
+   les dernières séances. Quand un programme est actif, c'est lui qui commande. */
 
-import { state, activeSession, doneSessions, startSession } from '../store.js';
+import {
+  state, activeSession, doneSessions, startSession, sortedWorkouts,
+  activeProgram, nextPlanned, programProgress,
+} from '../store.js';
 import * as ui from '../ui.js';
 import { fmtAgo, fmtWeekLabel, fmtDate, fmtDuration, fmtElapsed, fmtDateChip } from '../format.js';
 import { sessionsInWeek, sessionSetCount } from '../stats.js';
 
-/** Programme suivant : celui qui suit le dernier utilisé, en rotation. */
-export function nextProgram() {
-  const programs = [...state.programs].sort((a, b) => (a.order || 0) - (b.order || 0));
-  if (!programs.length) return null;
-  const last = doneSessions().find((s) => s.programId);
-  if (!last) return programs[0];
-  const i = programs.findIndex((p) => p.id === last.programId);
-  return i < 0 ? programs[0] : programs[(i + 1) % programs.length];
+/** Séance suivante hors programme : celle qui suit la dernière faite, en rotation. */
+export function nextWorkout() {
+  const workouts = sortedWorkouts();
+  if (!workouts.length) return null;
+  const last = doneSessions().find((s) => s.workoutId);
+  if (!last) return workouts[0];
+  const i = workouts.findIndex((w) => w.id === last.workoutId);
+  return i < 0 ? workouts[0] : workouts[(i + 1) % workouts.length];
 }
 
 export function view() {
-  const active = active_();
+  const active = activeSession();
   const goal = state.settings.weeklyGoal || 2;
   const doneThisWeek = sessionsInWeek();
   const recent = doneSessions().slice(0, 3);
@@ -50,8 +54,6 @@ export function view() {
   };
 }
 
-const active_ = () => activeSession();
-
 function activeCard(session) {
   return `<div class="f-card f-card--accent">
     ${ui.eyebrow(`En cours — ${fmtDate(session.startedAt)}`)}
@@ -65,26 +67,55 @@ function activeCard(session) {
 }
 
 function nextCard() {
-  const program = nextProgram();
+  const program = activeProgram();
+  if (program) return programCard(program);
+
+  const workout = nextWorkout();
   const last = doneSessions()[0];
   const eyebrowText = last ? `Dernière séance — ${fmtAgo(last.startedAt)}` : 'Aucune séance enregistrée';
 
-  if (!program) {
+  if (!workout) {
     return `<div class="f-card f-card--accent">
       ${ui.eyebrow(eyebrowText)}
       <h2 class="f-title app-mt1">Séance libre</h2>
-      <p class="f-body app-mt1">Aucun programme défini. Tu peux en créer un depuis le profil, ou partir d'une séance vide.</p>
+      <p class="f-body app-mt1">Aucune séance type définie. Tu peux en créer une depuis le profil, ou partir d'une séance vide.</p>
       <div class="app-mt4">${ui.button('Démarrer une séance libre', { variant: 'primary', size: 'lg', act: 'start-free' })}</div>
     </div>`;
   }
 
   return `<div class="f-card f-card--accent">
     ${ui.eyebrow(eyebrowText)}
-    <h2 class="f-title app-mt1">${ui.esc(program.name)}</h2>
-    <p class="f-body app-mt1">${program.items.length} exercices · ${program.items.reduce((n, i) => n + i.sets, 0)} séries prévues</p>
+    <h2 class="f-title app-mt1">${ui.esc(workout.name)}</h2>
+    <p class="f-body app-mt1">${workout.items.length} exercices · ${workout.items.reduce((n, i) => n + i.sets, 0)} séries prévues</p>
     <div class="app-mt4 app-stack--tight">
-      ${ui.button('Démarrer la séance', { variant: 'primary', size: 'lg', act: 'start', data: { program: program.id } })}
-      ${ui.button('Choisir une autre séance', { variant: 'ghost', size: 'lg', act: 'pick-program' })}
+      ${ui.button('Démarrer la séance', { variant: 'primary', size: 'lg', act: 'start', data: { workout: workout.id } })}
+      ${ui.button('Choisir une autre séance', { variant: 'ghost', size: 'lg', act: 'pick' })}
+    </div>
+  </div>`;
+}
+
+function programCard(program) {
+  const pr = programProgress(program);
+  const next = nextPlanned(program);
+
+  if (!next) {
+    return `<div class="f-card f-card--accent">
+      ${ui.eyebrow(`${program.name} — semaine ${pr.week} sur ${program.weeks}`)}
+      <h2 class="f-title app-mt1">Semaine bouclée</h2>
+      <p class="f-body app-mt1">${pr.done} séances sur ${pr.planned}. Prochaine échéance lundi.</p>
+      <div class="app-mt4">${ui.button('Séance supplémentaire', { variant: 'ghost', size: 'lg', act: 'pick' })}</div>
+    </div>`;
+  }
+
+  return `<div class="f-card f-card--accent">
+    ${ui.eyebrow(`${program.name} — semaine ${pr.week} sur ${program.weeks}`)}
+    <h2 class="f-title app-mt1">${ui.esc(next.name)}</h2>
+    <p class="f-body app-mt1">${next.items.length} exercices · ${next.items.reduce((n, i) => n + i.sets, 0)} séries prévues</p>
+    <div class="app-progressbar app-mt3" aria-hidden="true"><span style="width:${pr.pctWeek}%"></span></div>
+    <p class="f-body app-small app-mt1">${pr.done} sur ${pr.planned} cette semaine · ${pr.pctWeek} %</p>
+    <div class="app-mt4 app-stack--tight">
+      ${ui.button('Démarrer la séance', { variant: 'primary', size: 'lg', act: 'start-planned' })}
+      ${ui.button('Choisir une autre séance', { variant: 'ghost', size: 'lg', act: 'pick' })}
     </div>
   </div>`;
 }
@@ -127,15 +158,22 @@ export function mount(root, params, nav) {
       const s = activeSession();
       if (s) nav('session', { id: s.id });
     } else if (act === 'start') {
-      const s = await startSession(btn.dataset.program);
+      const s = await startSession(btn.dataset.workout);
+      ui.haptic('confirm');
+      nav('session', { id: s.id });
+    } else if (act === 'start-planned') {
+      const program = activeProgram();
+      const next = nextPlanned(program);
+      if (!next) return;
+      const s = await startSession(next.workoutId, { programId: next.programId, week: next.week, items: next.items });
       ui.haptic('confirm');
       nav('session', { id: s.id });
     } else if (act === 'start-free') {
       const s = await startSession(null);
       ui.haptic('confirm');
       nav('session', { id: s.id });
-    } else if (act === 'pick-program') {
-      openProgramPicker(nav);
+    } else if (act === 'pick') {
+      openPicker(nav);
     } else if (act === 'go-history') {
       nav('history');
     } else if (act === 'open-session') {
@@ -153,23 +191,23 @@ export function mount(root, params, nav) {
   };
 }
 
-function openProgramPicker(nav) {
-  const programs = [...state.programs].sort((a, b) => (a.order || 0) - (b.order || 0));
+function openPicker(nav) {
+  const workouts = sortedWorkouts();
   ui.openSheet({
     title: 'Démarrer une séance',
     body: `<div class="app-stack--tight">
-      ${programs.map((p) => `<button type="button" class="f-card f-card--interactive app-pick" data-act="pick" data-id="${p.id}">
-        <span class="f-label app-block">${ui.esc(p.name)}</span>
-        <span class="f-body app-small">${p.items.length} exercices · ${p.items.reduce((n, i) => n + i.sets, 0)} séries</span>
+      ${workouts.map((w) => `<button type="button" class="f-card f-card--interactive app-pick" data-act="pick-one" data-id="${w.id}">
+        <span class="f-label app-block">${ui.esc(w.name)}</span>
+        <span class="f-body app-small">${w.items.length} exercices · ${w.items.reduce((n, i) => n + i.sets, 0)} séries</span>
       </button>`).join('')}
-      <button type="button" class="f-card f-card--interactive app-pick" data-act="pick" data-id="">
+      <button type="button" class="f-card f-card--interactive app-pick" data-act="pick-one" data-id="">
         <span class="f-label app-block">Séance libre</span>
         <span class="f-body app-small">Partir d'une page blanche.</span>
       </button>
     </div>`,
     onMount: (sheet) => {
       sheet.addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-act="pick"]');
+        const btn = e.target.closest('[data-act="pick-one"]');
         if (!btn) return;
         ui.closeSheet();
         const s = await startSession(btn.dataset.id || null);

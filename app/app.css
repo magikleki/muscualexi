@@ -164,3 +164,122 @@ html, body { height: 100%; }
 
 .app-sheet-body { padding-bottom: var(--f-s2); }
 .app-sheet-body .f-row:last-child { border-bottom: 0; }
+
+/* Safari iOS n'envoie de `click` à un <div> que s'il se présente comme cliquable. */
+.f-sheet__scrim { cursor: pointer; }
+
+/* ---------------------------------------------------------------- barre d'onglets */
+
+/* Un peu plus haute que la valeur du système, pour viser plus confortablement. */
+:root { --f-tabbar-h: 76px; }
+.f-tabbar__tab { gap: var(--f-s2); }
+
+/* ---------------------------------------------------------------- glisser-déposer */
+
+.app-sortrow {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: var(--f-s2);
+  background: var(--f-bg);
+  transition: box-shadow var(--f-d2) linear;
+}
+
+.app-sortrow__body { min-width: 0; }
+
+.app-handle {
+  display: grid;
+  place-items: center;
+  height: var(--f-touch);
+  width: 28px;
+  color: var(--f-ink-400);
+  cursor: grab;
+  touch-action: none; /* sans ça, le doigt fait défiler la page au lieu de déplacer */
+}
+.app-handle:active { cursor: grabbing; color: var(--f-molten-500); }
+
+.app-drag {
+  position: relative;
+  z-index: 5;
+  box-shadow: var(--f-glow);
+  border-radius: var(--f-r-lg);
+}
+.app-drag .app-handle { color: var(--f-molten-500); }
+
+/* Dans une carte compacte, la poignée s'aligne sur la ligne plutôt que sur le bloc. */
+.f-card.app-card--flush .app-sortrow { border-bottom: var(--f-line); }
+.f-card.app-card--flush .app-sortrow:last-child { border-bottom: 0; }
+.f-card.app-card--flush .app-sortrow .f-row { border-bottom: 0; }
+
+/* ---------------------------------------------------------------- programmes */
+
+.app-rank {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--f-r-full);
+  background: var(--f-molten-soft);
+  color: var(--f-molten-400);
+  font-family: var(--f-font-display);
+  font-size: var(--f-t-eyebrow);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-progressbar {
+  height: 6px;
+  border-radius: var(--f-r-full);
+  background: var(--f-ink-600);
+  overflow: hidden;
+}
+.app-progressbar span {
+  display: block;
+  height: 100%;
+  border-radius: var(--f-r-full);
+  background: var(--f-molten-grad);
+  transition: width var(--f-d4) var(--f-out);
+}
+
+.app-hint {
+  color: var(--f-molten-400);
+  margin-top: var(--f-s1);
+}
+
+/* ---------------------------------------------------------------- tableau d'objectifs */
+
+.app-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--f-font-ui);
+  font-size: var(--f-t-label);
+}
+
+.app-table th {
+  text-align: left;
+  padding: var(--f-s3) var(--f-s2);
+  font-size: var(--f-t-eyebrow);
+  font-weight: 600;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+  color: var(--f-ink-400);
+  border-bottom: var(--f-line);
+}
+
+.app-table td {
+  padding: var(--f-s3) var(--f-s2);
+  border-bottom: var(--f-line);
+  color: var(--f-ink-200);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-table th:first-child, .app-table td:first-child { padding-left: var(--f-s4); }
+.app-table th:last-child, .app-table td:last-child { padding-right: var(--f-s4); width: 28px; }
+.app-table tr:last-child td { border-bottom: 0; }
+
+.app-table__row--current td {
+  color: var(--f-ink-050);
+  background: var(--f-molten-soft);
+}
+.app-table__row--current td:first-child { box-shadow: inset 3px 0 0 0 var(--f-molten-500); }
+.app-table__row--future td { color: var(--f-ink-400); }

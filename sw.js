@@ -1,7 +1,7 @@
 /* Service worker : l'app doit démarrer en salle, sans réseau.
    Incrémenter CACHE à chaque mise en ligne (et APP_VERSION dans app/version.js). */
 
-const CACHE = 'fonte-v1.0.0';
+const CACHE = 'fonte-v1.1.0';
 
 const SHELL = [
   './',
@@ -16,11 +16,15 @@ const SHELL = [
   'app/stats.js',
   'app/format.js',
   'app/version.js',
+  'app/progression.js',
   'app/screens/home.js',
   'app/screens/session.js',
   'app/screens/history.js',
   'app/screens/progress.js',
   'app/screens/profile.js',
+  'app/screens/workouts.js',
+  'app/screens/programs.js',
+  'app/screens/records.js',
 
   'ds/styles.css',
   'ds/tokens/fonts.css',

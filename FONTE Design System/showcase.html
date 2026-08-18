@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=390,initial-scale=1">
+<title>FONTE — showcase</title><link rel="icon" href="assets/brand/favicon.svg"><link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds_bundle.js"></script><script src="ui_kits/fonte-app/data.js"></script>
+<style>body{margin:0;background:var(--f-ink-900)}#root{width:390px;margin:0 auto;padding:var(--f-s5) var(--f-s4) var(--f-s10);display:grid;gap:var(--f-s7)}
+section{display:grid;gap:var(--f-s3)}.sep{border-top:var(--f-line);padding-top:var(--f-s5)}
+.frame{height:640px;border:var(--f-line);border-radius:var(--f-r-xl);overflow:hidden}</style></head>
+<body><div id="root"></div>
+<script type="text/babel" src="ui_kits/fonte-app/SessionScreen.jsx"></script>
+<script type="text/babel" src="ui_kits/fonte-app/HomeScreen.jsx"></script>
+<script type="text/babel" src="ui_kits/fonte-app/ExerciseScreen.jsx"></script>
+<script type="text/babel" data-presets="react">
+(() => {
+const { Logo, Icon, Button, Fab, Stepper, SetRow, Segmented, Chip, Sheet, Card, Stat, Row, Empty, Skeleton, RestTimer, ProgressRing, Sparkline, Toast, PrBadge } = window.FONTEDesignSystem_e51d07;
+const H = ({children}) => <span className="f-eyebrow">{children}</span>;
+
+function Showcase(){
+  const [w,setW]=React.useState(50), [r,setR]=React.useState(12);
+  const [unit,setUnit]=React.useState('kg'), [range,setRange]=React.useState('3 mois');
+  const [filter,setFilter]=React.useState('Full body');
+  const [sheet,setSheet]=React.useState(false), [toast,setToast]=React.useState(false);
+  const [rem,setRem]=React.useState(108), [busy,setBusy]=React.useState(true);
+  const [sets,setSets]=React.useState(window.FONTE_DATA.session.exercises[0].sets);
+  React.useEffect(()=>{const i=setInterval(()=>setRem(v=>v>0?v-1:120),1000);return()=>clearInterval(i);},[]);
+  return (<>
+    <section><Logo variant="color" size={40} lockup /><span className="f-body">Design system — mains moites, une main occupée, entre deux séries.</span></section>
+
+    <section className="sep"><H>BOUTONS — REPOS / HOVER / PRESSÉ / FOCUS / DÉSACTIVÉ / CHARGEMENT</H>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        <Button variant="primary" icon="check">Valider</Button>
+        <Button variant="secondary">+30 s</Button>
+        <Button variant="ghost">Passer</Button>
+        <Button variant="danger" icon="trash">Supprimer</Button>
+        <Button variant="primary" disabled>Désactivé</Button>
+        <Button variant="secondary" loading={busy} onClick={()=>setBusy(false)}>Charger</Button>
+      </div>
+      <Button variant="primary" size="lg" icon="dumbbell">Démarrer la séance</Button>
+      <Fab label="Démarrer la séance" />
+      <Fab active elapsed="24:18" exercise="Squat — série 3 sur 4" />
+    </section>
+
+    <section className="sep"><H>STEPPER — CHARGE 2,5 KG / REPS 1</H>
+      <Stepper label="CHARGE" value={w} step={2.5} unit={unit} onChange={setW} />
+      <Stepper label="RÉPÉTITIONS" value={r} step={1} unit="reps" onChange={setR} />
+      <Stepper label="DÉSACTIVÉ" value={0} step={2.5} unit={unit} disabled />
+    </section>
+
+    <section className="sep"><H>SÉRIES — SQUAT 4 × 12 · SWIPE POUR DUPLIQUER / SUPPRIMER</H>
+      <div style={{display:'grid',gap:4}}>{sets.map(s=>(
+        <SetRow key={s.i} index={s.i} weight={s.w} reps={s.r} rpe={s.rpe} state={s.s} unit={unit}
+          onToggle={()=>setSets(v=>v.map(x=>x.i===s.i?{...x,s:x.s==='done'?'todo':'done'}:x))}
+          onDuplicate={()=>setSets(v=>[...v,{...s,i:v.length+1,s:'todo'}])}
+          onDelete={()=>setSets(v=>v.filter(x=>x.i!==s.i))} />))}</div>
+    </section>
+
+    <section className="sep"><H>SÉLECTEURS</H>
+      <Segmented options={['kg','lb']} value={unit} onChange={setUnit} ariaLabel="Unité" />
+      <Segmented options={['4 semaines','3 mois','1 an']} value={range} onChange={setRange} ariaLabel="Période" />
+      <div className="f-chips">{['Full body','Poussée','Tirage','Jambes','Assistées'].map(c=>
+        <Chip key={c} selected={filter===c} onClick={()=>setFilter(c)}>{c}</Chip>)}</div>
+      <Button variant="secondary" onClick={()=>setSheet(true)}>Ouvrir une feuille</Button>
+    </section>
+
+    <section className="sep"><H>MINUTEUR DE REPOS — LA BARRE QUI REFROIDIT</H>
+      <Card variant="accent"><RestTimer duration={120} remaining={rem} setLabel="SÉRIE 3 SUR 4" exercise="Squat · 52,5 kg"
+        onAdd30={()=>setRem(v=>v+30)} onSkip={()=>setRem(0)} /></Card>
+    </section>
+
+    <section className="sep"><H>CHIFFRES ET COURBES</H>
+      <Card><Stat label="VOLUME — 7 DERNIERS JOURS" value={4820} unit="kg" delta={7} /></Card>
+      <Card><Stat label="TONNAGE DÉVELOPPÉ COUCHÉ" value={2400} unit="kg" delta={-3} /></Card>
+      <div style={{display:'flex',gap:20,alignItems:'center'}}>
+        <ProgressRing value={1} max={2} label="séances" />
+        <div style={{flex:1}}><H>SQUAT — 6 SÉANCES</H><Sparkline points={window.FONTE_DATA.squatHistory} height={64} /></div>
+      </div>
+      <div style={{display:'flex',gap:10,alignItems:'center'}}>
+        <PrBadge label="Record squat" value="52,5 kg" />
+        <Button variant="ghost" onClick={()=>setToast(true)}>Toast</Button>
+      </div>
+    </section>
+
+    <section className="sep"><H>CARTES, LIGNES, VIDE, SQUELETTES</H>
+      <Card variant="accent"><H>PROCHAINE SÉANCE</H><div className="f-title" style={{marginTop:4}}>Full body A</div></Card>
+      <Card variant="interactive"><H>DERNIÈRE SÉANCE — IL Y A 4 JOURS</H><div className="f-title" style={{marginTop:4}}>Full body B · 46 min</div></Card>
+      <Card style={{padding:0,overflow:'hidden'}}>
+        <Row icon="dumbbell" label="Tractions assistées" sub="10 REPS · 25 KG D'ASSISTANCE" value="—" onClick={()=>{}} />
+        <Row icon="dumbbell" label="Dips assistées" sub="4 × 10 · 21 KG" value="840 kg" onClick={()=>{}} />
+        <Row icon="timer" label="Repos par défaut" value="2:00" />
+      </Card>
+      <Card style={{padding:0}}><Empty message="Aucune séance enregistrée. Commence par un full body." actionLabel="Créer une séance" /></Card>
+      <Card><div style={{display:'grid',gap:8}}><Skeleton width="45%" height={11} /><Skeleton height={44} /><Skeleton width="70%" height={11} /></div></Card>
+    </section>
+
+    <section className="sep"><H>ICÔNES — JEU MAISON, GRILLE 24, TRAIT 1,75</H>
+      <div style={{display:'flex',gap:14,flexWrap:'wrap'}}>{['plus','minus','check','timer','history','trend','profile','dumbbell','chevron','close','edit','trash','flame','trophy'].map(n=>
+        <Icon key={n} name={n} size={24} color="var(--f-ink-200)" />)}</div>
+    </section>
+
+    <section className="sep"><H>ÉCRAN 1 — SÉANCE EN COURS (DENSE)</H>
+      <div className="frame"><SessionScreen tab="seance" onTab={()=>{}} /></div></section>
+    <section><H>ÉCRAN 2 — ACCUEIL (AÉRÉ)</H>
+      <div className="frame"><HomeScreen tab="seance" onTab={()=>{}} onStart={()=>{}} sessionActive /></div></section>
+    <section><H>ÉCRAN 3 — DÉTAIL D'EXERCICE</H>
+      <div className="frame"><ExerciseScreen tab="progression" onTab={()=>{}} onBack={()=>{}} /></div></section>
+
+    <Sheet open={sheet} title="Ajouter un exercice" snap="half" onClose={()=>setSheet(false)}>
+      {['Soulevé de terre roumain','Rowing haltère','Presse à cuisses'].map(n=>
+        <Row key={n} icon="dumbbell" label={n} onClick={()=>setSheet(false)} />)}
+    </Sheet>
+    <Toast open={toast} message="Séance enregistrée — 4 820 kg." icon="check" onClose={()=>setToast(false)} />
+  </>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Showcase />);
+})();
+</script></body></html>

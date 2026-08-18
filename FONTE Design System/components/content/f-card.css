@@ -1,0 +1,5 @@
+.f-card{background:var(--f-ink-800);border:var(--f-line);border-radius:var(--f-r-lg);padding:var(--f-s5)}
+.f-card--interactive{width:100%;text-align:left;transition:transform var(--f-d1) var(--f-out),background-color var(--f-d2) linear}
+.f-card--interactive:hover{background:var(--f-ink-700)}
+.f-card--interactive:active{transform:scale(.985);transition-timing-function:var(--f-spring)}
+.f-card--accent{border-left:3px solid var(--f-molten-500)}

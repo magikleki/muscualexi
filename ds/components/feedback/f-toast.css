@@ -1,0 +1,4 @@
+.f-toast{position:fixed;top:calc(env(safe-area-inset-top) + var(--f-s3));left:var(--f-s4);right:var(--f-s4);z-index:60;display:flex;align-items:center;gap:var(--f-s3);padding:var(--f-s3) var(--f-s4);border-radius:var(--f-r-md);background:var(--f-ink-700);border:var(--f-line);color:var(--f-ink-050);animation:f-toast-in var(--f-d3) var(--f-spring)}
+.f-toast--pr{border-color:color-mix(in oklab,var(--f-pr) 45%,transparent);box-shadow:var(--f-glow-pr)}
+.f-toast--danger{border-color:color-mix(in oklab,var(--f-danger) 45%,transparent)}
+@keyframes f-toast-in{from{transform:translateY(-120%)}to{transform:translateY(0)}}

@@ -1,0 +1,13 @@
+:root{
+  --f-s1:4px;  --f-s2:8px;   --f-s3:12px;  --f-s4:16px;
+  --f-s5:20px; --f-s6:24px;  --f-s7:32px;  --f-s8:40px;
+  --f-s9:56px; --f-s10:72px;
+
+  --f-r-sm:10px; --f-r-md:14px; --f-r-lg:20px;
+  --f-r-xl:28px; --f-r-full:999px;
+
+  /* zones tactiles */
+  --f-touch:44px;      /* minimum absolu */
+  --f-touch-lg:56px;   /* stepper, bouton lg */
+  --f-tabbar-h:64px;
+}

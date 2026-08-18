@@ -1,0 +1,4 @@
+.f-prbadge{display:inline-flex;align-items:center;gap:var(--f-s2);padding:var(--f-s2) var(--f-s3);border-radius:var(--f-r-full);background:color-mix(in oklab,var(--f-pr) 16%,transparent);border:1px solid color-mix(in oklab,var(--f-pr) 45%,transparent);color:var(--f-pr);font-family:var(--f-font-ui);font-size:var(--f-t-label);font-weight:600}
+.f-prbadge--burst{animation:f-pr-burst var(--f-d4) var(--f-spring) 1}
+@keyframes f-pr-burst{0%{transform:scale(.9);box-shadow:0 0 0 0 color-mix(in oklab,var(--f-pr) 55%,transparent)}55%{transform:scale(1.08);box-shadow:var(--f-glow-pr)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+.f-prbadge__val{font-family:var(--f-font-display);font-weight:700;font-stretch:112%;font-variant-numeric:tabular-nums}

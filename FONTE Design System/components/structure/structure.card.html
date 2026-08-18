@@ -1,0 +1,34 @@
+<!-- @dsCard group="Components" viewport="700x400" name="Structure" subtitle="Shell, AppBar (grand / compact), TabBar" -->
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{background:var(--f-ink-900);padding:20px;font-family:var(--f-font-ui)}.lbl{font-family:var(--f-font-ui);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.10em;color:var(--f-ink-400);margin-bottom:8px;display:block}</style></head>
+<body><div id="root"></div>
+<script type="text/babel">
+const { Shell, AppBar, TabBar, Card, Row, Button } = window.FONTEDesignSystem_e51d07;
+function Demo(){const [tab,setTab]=React.useState('seance');return (
+ <div style={{display:'flex',gap:20}}>
+  <div style={{width:300,height:340,border:'var(--f-line)',borderRadius:'var(--f-r-lg)',overflow:'hidden'}}>
+   <Shell header={<AppBar eyebrow="MARDI 18 AOÛT" title="Full body A" action={<Button variant="ghost" icon="close" aria-label="Fermer" />} />}
+     tabbar={<TabBar active={tab} onChange={setTab} />}>
+     <div style={{display:'grid',gap:12,paddingTop:8}}>
+      <Card variant="accent"><span className="f-eyebrow">SÉRIE 3 SUR 4</span><div className="f-title" style={{marginTop:4}}>Squat · 52,5 kg</div></Card>
+      <Row icon="timer" label="Repos" value="1:48" />
+     </div>
+   </Shell>
+  </div>
+  <div style={{width:300,height:340,border:'var(--f-line)',borderRadius:'var(--f-r-lg)',overflow:'hidden'}}>
+   <Shell header={<AppBar title="Full body A" compact action={<Button variant="ghost" icon="edit" aria-label="Modifier" />} />}
+     tabbar={<TabBar active="progression" onChange={()=>{}} />} dense>
+     <div style={{display:'grid',gap:4,paddingTop:8}}>
+      <span className="lbl">AppBar compacte au scroll</span>
+      <Row icon="history" label="Full body B" sub="IL Y A 4 JOURS" value="4 620 kg" onClick={()=>{}} />
+      <Row icon="history" label="Full body A" sub="IL Y A 7 JOURS" value="4 480 kg" onClick={()=>{}} />
+     </div>
+   </Shell>
+  </div>
+ </div>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script></body></html>

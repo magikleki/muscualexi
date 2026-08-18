@@ -1,0 +1,16 @@
+.f-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--f-s2);min-height:48px;min-width:var(--f-touch);padding:0 var(--f-s5);border-radius:var(--f-r-full);font-family:var(--f-font-ui);font-size:var(--f-t-label);font-weight:600;letter-spacing:.01em;transition:transform var(--f-d1) var(--f-out),background-color var(--f-d2) linear,opacity var(--f-d2) linear,box-shadow var(--f-d2) linear;position:relative;isolation:isolate}
+.f-btn:active:not([disabled]){transform:scale(.96);transition-timing-function:var(--f-spring)}
+.f-btn[disabled],.f-btn[aria-busy=true]{pointer-events:none}
+.f-btn[disabled]{opacity:.38}
+.f-btn--lg{min-height:var(--f-touch-lg);width:100%;font-size:var(--f-t-body);padding:0 var(--f-s6)}
+.f-btn--primary{background:var(--f-molten-grad);color:var(--f-on-accent)}
+.f-btn--primary:hover{background:var(--f-molten-400)}
+.f-btn--primary:active{background:var(--f-molten-600)}
+.f-btn--secondary{background:var(--f-ink-700);color:var(--f-ink-050);border:var(--f-line)}
+.f-btn--secondary:hover{background:var(--f-ink-600)}
+.f-btn--ghost{background:transparent;color:var(--f-ink-200)}
+.f-btn--ghost:hover{background:var(--f-ink-700);color:var(--f-ink-050)}
+.f-btn--danger{background:transparent;color:var(--f-danger);border:1px solid color-mix(in oklab,var(--f-danger) 45%,transparent)}
+.f-btn--danger:hover{background:color-mix(in oklab,var(--f-danger) 14%,transparent)}
+.f-btn__spin{width:18px;height:18px;border-radius:var(--f-r-full);border:2px solid currentColor;border-top-color:transparent;animation:f-spin 640ms linear infinite}
+@keyframes f-spin{to{transform:rotate(360deg)}}

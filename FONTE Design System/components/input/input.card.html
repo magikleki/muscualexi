@@ -1,0 +1,36 @@
+<!-- @dsCard group="Components" viewport="700x420" name="Saisie" subtitle="Stepper, SetRow (swipe), Segmented, Chip, Sheet" -->
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{background:var(--f-ink-900);padding:20px;font-family:var(--f-font-ui)}.lbl{font-family:var(--f-font-ui);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.10em;color:var(--f-ink-400);margin-bottom:8px;display:block}</style></head>
+<body><div id="root"></div>
+<script type="text/babel">
+const { Stepper, SetRow, Segmented, Chip, Sheet, Button, Row } = window.FONTEDesignSystem_e51d07;
+function Demo(){
+ const [w,setW]=React.useState(50);const [r,setR]=React.useState(12);
+ const [unit,setUnit]=React.useState('kg');const [sel,setSel]=React.useState('Full body');
+ const [open,setOpen]=React.useState(false);
+ const [sets,setSets]=React.useState([{i:1,w:50,r:12,rpe:7,s:'done'},{i:2,w:50,r:12,rpe:8,s:'done'},{i:3,w:52.5,r:10,rpe:9,s:'active'},{i:4,w:50,r:12,s:'todo'}]);
+ return (<div style={{display:'grid',gap:18,maxWidth:400}}>
+  <div style={{display:'grid',gap:10}}>
+    <Stepper label="CHARGE" value={w} step={2.5} unit={unit} onChange={setW} />
+    <Stepper label="RÉPÉTITIONS" value={r} step={1} unit="reps" onChange={setR} />
+  </div>
+  <div><span className="lbl">Squat — 4 séries · swipe vers la gauche</span>
+   <div style={{display:'grid',gap:4}}>{sets.map(s=>(<SetRow key={s.i} index={s.i} weight={s.w} reps={s.r} rpe={s.rpe} state={s.s} unit={unit}
+     onToggle={()=>setSets(v=>v.map(x=>x.i===s.i?{...x,s:x.s==='done'?'todo':'done'}:x))}
+     onDelete={()=>setSets(v=>v.filter(x=>x.i!==s.i))}
+     onDuplicate={()=>setSets(v=>[...v,{...s,i:v.length+1,s:'todo'}])} />))}</div></div>
+  <Segmented options={['kg','lb']} value={unit} onChange={setUnit} ariaLabel="Unité" />
+  <div className="f-chips">{['Full body','Haut du corps','Bas du corps','Poussée','Tirage'].map(c=>
+    <Chip key={c} selected={sel===c} onClick={()=>setSel(c)}>{c}</Chip>)}</div>
+  <Button variant="secondary" onClick={()=>setOpen(true)}>Ouvrir la feuille</Button>
+  <Sheet open={open} title="Ajouter un exercice" snap="half" onClose={()=>setOpen(false)}>
+    <div style={{display:'grid'}}>{['Squat','Développé couché','Tractions assistées','Dips assistées'].map(e=>
+      <Row key={e} icon="dumbbell" label={e} onClick={()=>setOpen(false)} />)}</div>
+  </Sheet>
+ </div>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script></body></html>

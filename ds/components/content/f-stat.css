@@ -1,0 +1,6 @@
+.f-stat{display:grid;gap:var(--f-s1)}
+.f-stat__val{display:flex;align-items:baseline;gap:var(--f-s2)}
+.f-stat__unit{font-family:var(--f-font-ui);font-size:var(--f-t-label);font-weight:500;color:var(--f-ink-200)}
+.f-stat__delta{font-family:var(--f-font-ui);font-size:var(--f-t-label);font-weight:600;font-variant-numeric:tabular-nums}
+.f-stat__delta--up{color:var(--f-ok)}
+.f-stat__delta--down{color:var(--f-molten-500)}

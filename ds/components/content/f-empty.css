@@ -1,0 +1,2 @@
+.f-empty{display:grid;justify-items:center;gap:var(--f-s4);padding:var(--f-s9) var(--f-s5);text-align:center}
+.f-empty__icon{width:56px;height:56px;display:grid;place-items:center;border-radius:var(--f-r-full);background:var(--f-ink-800);border:var(--f-line)}

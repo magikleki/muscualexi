@@ -1,0 +1,31 @@
+<!-- @dsCard group="Components" viewport="700x420" name="Retour" subtitle="RestTimer (barre qui refroidit), ProgressRing, Sparkline, PrBadge, Toast" -->
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{background:var(--f-ink-900);padding:20px;font-family:var(--f-font-ui)}.lbl{font-family:var(--f-font-ui);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.10em;color:var(--f-ink-400);margin-bottom:8px;display:block}</style></head>
+<body><div id="root"></div>
+<script type="text/babel">
+const { RestTimer, ProgressRing, Sparkline, PrBadge, Toast, Button } = window.FONTEDesignSystem_e51d07;
+function Demo(){
+ const [rem,setRem]=React.useState(78);const [toast,setToast]=React.useState(false);
+ React.useEffect(()=>{const i=setInterval(()=>setRem(r=>r>0?r-1:120),1000);return()=>clearInterval(i);},[]);
+ return (<div style={{display:'grid',gap:20,maxWidth:420}}>
+  <div style={{padding:16,background:'var(--f-ink-800)',border:'var(--f-line)',borderRadius:'var(--f-r-lg)'}}>
+   <RestTimer duration={120} remaining={rem} setLabel="SÉRIE 3 SUR 4" exercise="Squat · 52,5 kg"
+     onAdd30={()=>setRem(r=>r+30)} onSkip={()=>setRem(0)} />
+  </div>
+  <div style={{display:'flex',gap:24,alignItems:'center'}}>
+   <ProgressRing value={1} max={2} label="séances" />
+   <div style={{flex:1}}><span className="lbl">Squat — 5 dernières séances</span>
+    <Sparkline points={[42.5,45,45,47.5,52.5]} height={64} /></div>
+  </div>
+  <div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+   <PrBadge label="Record squat" value="52,5 kg" />
+   <Button variant="secondary" onClick={()=>setToast(true)}>Afficher un toast</Button>
+  </div>
+  <Toast open={toast} message="Séance enregistrée — 4 820 kg." icon="check" onClose={()=>setToast(false)} />
+ </div>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script></body></html>

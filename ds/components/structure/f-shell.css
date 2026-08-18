@@ -1,0 +1,3 @@
+.f-shell{position:relative;min-height:100%;display:grid;grid-template-rows:auto 1fr auto;background:var(--f-bg);padding-top:env(safe-area-inset-top)}
+.f-shell__scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 var(--f-s4) var(--f-s8)}
+.f-shell__scroll--dense{padding:0 var(--f-s3) var(--f-s8)}

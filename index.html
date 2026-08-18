@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>FONTE</title>
+<meta name="description" content="Carnet de musculation local, hors-ligne.">
+<meta name="theme-color" content="#0C0A09">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FONTE">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/brand/icon-192.png">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ds/styles.css">
+<link rel="stylesheet" href="app/app.css">
+</head>
+<body>
+
+<div class="f-shell">
+
+  <header class="f-appbar" id="appbar">
+    <div class="f-appbar__top">
+      <div class="app-appbar-left">
+        <button type="button" class="app-back" id="ab-back" aria-label="Retour" hidden>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9.5 5l6.5 7-6.5 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="f-label f-appbar__inline" id="ab-inline"></span>
+      </div>
+      <div id="ab-actions"></div>
+    </div>
+    <div class="f-appbar__big">
+      <p class="f-eyebrow" id="ab-eyebrow" hidden></p>
+      <h1 class="f-display-m" id="ab-title">FONTE</h1>
+    </div>
+  </header>
+
+  <main class="f-shell__scroll" id="scroll"></main>
+
+  <nav class="f-tabbar" id="tabbar">
+    <span class="f-tabbar__ind" id="tab-indicator"></span>
+    <button type="button" class="f-tabbar__tab" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button type="button" class="f-tabbar__tab" data-tab="history">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.9-6.4M3.5 5.5V11H9M12 8.5V12.5l3 1.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Historique</span>
+    </button>
+    <button type="button" class="f-tabbar__tab" data-tab="progress">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 17l5.5-6 4 3.5L21 6M21 6h-6M21 6v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Progression</span>
+    </button>
+    <button type="button" class="f-tabbar__tab" data-tab="profile">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.75 8.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.5 20c1.5-3.8 4.2-5.5 7.5-5.5s6 1.7 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+</div>
+
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

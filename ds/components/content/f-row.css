@@ -1,0 +1,5 @@
+.f-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:var(--f-s3);width:100%;min-height:var(--f-touch-lg);padding:var(--f-s3) var(--f-s4);background:transparent;text-align:left;border-bottom:var(--f-line);transition:background-color var(--f-d2) linear}
+.f-row:last-child{border-bottom:0}
+.f-row:hover{background:var(--f-ink-700)}
+.f-row:active{background:var(--f-ink-600)}
+.f-row__val{font-family:var(--f-font-display);font-size:var(--f-t-mono);font-weight:500;font-variant-numeric:tabular-nums;color:var(--f-ink-200)}

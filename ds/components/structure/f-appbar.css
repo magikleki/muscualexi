@@ -1,0 +1,7 @@
+.f-appbar{display:grid;gap:var(--f-s1);padding:var(--f-s4) var(--f-s4) var(--f-s3);background:color-mix(in oklab,var(--f-ink-900) 92%,transparent);backdrop-filter:blur(12px);transition:padding var(--f-d3) var(--f-out)}
+.f-appbar__top{display:flex;align-items:center;justify-content:space-between;gap:var(--f-s3);min-height:var(--f-touch)}
+.f-appbar--compact{padding:var(--f-s2) var(--f-s4);border-bottom:var(--f-line)}
+.f-appbar__big{transition:opacity var(--f-d2) linear,transform var(--f-d3) var(--f-out)}
+.f-appbar--compact .f-appbar__big{display:none}
+.f-appbar__inline{opacity:0;transition:opacity var(--f-d2) linear}
+.f-appbar--compact .f-appbar__inline{opacity:1}

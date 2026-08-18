@@ -1,0 +1,9 @@
+.f-safe-t{padding-top:env(safe-area-inset-top)}
+.f-safe-b{padding-bottom:env(safe-area-inset-bottom)}
+.f-stack{display:flex;flex-direction:column}
+.f-row-x{display:flex;align-items:center}
+.f-hairline{border-top:var(--f-line)}
+.f-scroll-x{display:flex;gap:var(--f-s2);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.f-scroll-x::-webkit-scrollbar{display:none}
+.f-dense{display:grid;gap:var(--f-s1)}
+.f-airy{display:grid;gap:var(--f-s6)}

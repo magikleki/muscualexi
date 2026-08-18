@@ -1,0 +1,13 @@
+/* FONTE type binaries.
+   TARGET (offline PWA, per brief): self-hosted latin-subset woff2 in /fonts.
+   CURRENT: Google Fonts CSS — the woff2 binaries could not be fetched into the
+   project. Drop Archivo[wdth,wght].woff2 + InstrumentSans[wdth,wght].woff2 into
+   fonts/, then delete the @import below and uncomment the @font-face rules. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700&display=swap");
+
+/*
+@font-face{font-family:"Archivo";src:url("../fonts/Archivo[wdth,wght].woff2") format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Instrument Sans";src:url("../fonts/InstrumentSans[wdth,wght].woff2") format("woff2-variations");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+20AC,U+2122,U+2212}
+*/
+
+:root{--f-font-display:"Archivo","Archivo Variable",system-ui,sans-serif;--f-font-ui:"Instrument Sans","Instrument Sans Variable",system-ui,sans-serif}

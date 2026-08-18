@@ -1,0 +1,2 @@
+.f-skeleton{background:var(--f-ink-700);border-radius:var(--f-r-sm);animation:f-pulse 1600ms var(--f-out) infinite}
+@keyframes f-pulse{0%,100%{opacity:.5}50%{opacity:1}}

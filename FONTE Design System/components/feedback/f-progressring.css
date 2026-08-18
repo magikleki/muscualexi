@@ -1,0 +1,3 @@
+.f-progressring{position:relative;display:grid;place-items:center}
+.f-progressring__label{position:absolute;display:grid;justify-items:center;gap:0}
+.f-progressring circle{transition:stroke-dashoffset var(--f-d4) var(--f-out)}

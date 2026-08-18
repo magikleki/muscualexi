@@ -1,0 +1,38 @@
+/* FONTE colours — fer froid + incandescence. Dark mode only, no light theme. */
+:root{
+  /* Fer froid : gris chauds, jamais bleutés */
+  --f-ink-900:#0C0A09;  /* fond app */
+  --f-ink-800:#14110F;  /* surface (carte) */
+  --f-ink-700:#1C1917;  /* surface élevée (sheet, input) */
+  --f-ink-600:#292421;  /* hairline, séparateur */
+  --f-ink-400:#6F6763;  /* texte tertiaire, icône inactive — 3.4:1 sur ink-800 : icônes / gros texte uniquement */
+  --f-ink-200:#A8A19C;  /* texte secondaire — 7.4:1 sur ink-800 */
+  --f-ink-050:#F2EEEB;  /* texte primaire, blanc chaud */
+
+  /* Incandescence */
+  --f-molten-400:#FF7A3D;
+  --f-molten-500:#FF5A1F;
+  --f-molten-600:#E63E00;
+  --f-molten-soft:color-mix(in oklab, var(--f-molten-500) 14%, transparent);
+  --f-molten-grad:linear-gradient(100deg,#FFA02B 0%,#FF5A1F 45%,#E02D00 100%); /* @kind color */
+  /* front de refroidissement du minuteur : chaud à gauche, fer à droite */
+  --f-cool-grad:linear-gradient(90deg,#FFA02B 0%,#FF5A1F 38%,#E02D00 68%,var(--f-ink-600) 100%); /* @kind color */
+
+  /* Sémantique, volontairement pauvre */
+  --f-pr:#F5C542;      /* record personnel : or, jamais orange */
+  --f-ok:#35C77A;
+  --f-danger:#FF4A4A;
+
+  /* Alias sémantiques */
+  --f-bg:var(--f-ink-900);
+  --f-surface:var(--f-ink-800);
+  --f-surface-raised:var(--f-ink-700);
+  --f-border:var(--f-ink-600);
+  --f-text:var(--f-ink-050);
+  --f-text-secondary:var(--f-ink-200);
+  --f-text-tertiary:var(--f-ink-400);
+  --f-accent:var(--f-molten-500);
+  --f-accent-hover:var(--f-molten-400);
+  --f-accent-press:var(--f-molten-600);
+  --f-on-accent:var(--f-ink-900);
+}

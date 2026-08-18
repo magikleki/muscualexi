@@ -1,0 +1,9 @@
+.f-resttimer{display:grid;gap:var(--f-s4)}
+.f-resttimer__head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--f-s3)}
+.f-resttimer__track{position:relative;height:14px;border-radius:var(--f-r-full);overflow:hidden;background:var(--f-molten-grad)}
+.f-resttimer__cooled{position:absolute;inset:0 auto 0 0;background:var(--f-ink-600);transition:width var(--f-d2) linear}
+.f-resttimer__front{position:absolute;top:-9px;bottom:-9px;width:26px;transform:translateX(-13px);pointer-events:none;background:radial-gradient(closest-side,color-mix(in oklab,var(--f-molten-400) 70%,transparent),transparent);transition:left var(--f-d2) linear,opacity var(--f-d2) linear}
+.f-resttimer--done .f-resttimer__track{background:var(--f-ink-600);animation:f-pulse-once var(--f-d4) var(--f-spring) 1}
+.f-resttimer--done .f-resttimer__front{opacity:0}
+@keyframes f-pulse-once{0%{transform:scaleY(1)}40%{transform:scaleY(1.9)}100%{transform:scaleY(1)}}
+.f-resttimer__actions{display:grid;grid-auto-flow:column;gap:var(--f-s2)}

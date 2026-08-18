@@ -1,0 +1,9 @@
+:root{
+  --f-line:1px solid var(--f-ink-600);
+  --f-glow:0 0 0 1px color-mix(in oklab, var(--f-molten-500) 30%, transparent),
+           0 8px 32px -12px color-mix(in oklab, var(--f-molten-500) 45%, transparent);
+  --f-glow-pr:0 0 0 1px color-mix(in oklab, var(--f-pr) 40%, transparent),
+              0 10px 36px -14px color-mix(in oklab, var(--f-pr) 55%, transparent);
+  --f-scrim:color-mix(in oklab, var(--f-ink-900) 72%, transparent); /* @kind color */
+  --f-focus:0 0 0 2px var(--f-ink-900),0 0 0 4px var(--f-molten-500);
+}

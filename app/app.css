@@ -1,0 +1,166 @@
+/* Colle applicative : mise en page et utilitaires propres à l'app.
+   Aucune valeur en dur — couleurs, espacements, rayons et durées viennent des tokens FONTE. */
+
+html, body { height: 100%; }
+
+/* La coquille occupe exactement la hauteur visible : seule la zone centrale défile. */
+.f-shell {
+  height: 100dvh;
+  min-height: 0;
+}
+
+@supports not (height: 100dvh) {
+  .f-shell { height: 100vh; }
+}
+
+/* ---------------------------------------------------------------- appbar */
+
+.app-appbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--f-s2);
+  min-width: 0;
+}
+
+.app-back {
+  width: var(--f-touch);
+  height: var(--f-touch);
+  display: grid;
+  place-items: center;
+  color: var(--f-ink-050);
+  margin-left: calc(var(--f-s3) * -1);
+  border-radius: var(--f-r-full);
+  transition: transform var(--f-d1) var(--f-out);
+}
+.app-back svg { transform: rotate(180deg); }
+.app-back:active { transform: scale(.92); transition-timing-function: var(--f-spring); }
+
+.app-appbar-btn {
+  min-height: var(--f-touch);
+  padding: 0 var(--f-s2);
+  color: var(--f-molten-500);
+  font-family: var(--f-font-ui);
+  font-size: var(--f-t-label);
+  font-weight: 600;
+  border-radius: var(--f-r-full);
+  transition: transform var(--f-d1) var(--f-out);
+}
+.app-appbar-btn:active { transform: scale(.94); transition-timing-function: var(--f-spring); }
+
+.f-appbar__inline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ab-title { overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- rythme */
+
+.app-mt1 { margin-top: var(--f-s1); }
+.app-mt2 { margin-top: var(--f-s2); }
+.app-mt3 { margin-top: var(--f-s3); }
+.app-mt4 { margin-top: var(--f-s6); }
+.app-px1 { padding-inline: var(--f-s1); }
+
+.app-stack { display: grid; gap: var(--f-s3); }
+.app-stack--tight { display: grid; gap: var(--f-s2); }
+
+.app-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--f-s3);
+  width: 100%;
+}
+
+.app-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--f-s3); }
+.app-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--f-s2); }
+.app-row-grow { flex: 1; min-width: 0; display: block; }
+.app-row-icon { width: 24px; display: grid; place-items: center; }
+
+.app-block { display: block; }
+.app-center { text-align: center; }
+.app-small { font-size: var(--f-t-label); line-height: var(--f-lh-label); }
+
+/* ---------------------------------------------------------------- cartes et listes */
+
+.app-card--flush { padding: 0; overflow: hidden; }
+.app-pick, .app-resting { display: block; }
+
+.app-datechip {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 44px;
+  padding: var(--f-s1) 0;
+  background: var(--f-ink-700);
+  border-radius: var(--f-r-sm);
+}
+.app-datechip__d { font-size: var(--f-t-title); line-height: 1.1; }
+
+.app-note-line {
+  border-left: 2px solid var(--f-ink-600);
+  padding-left: var(--f-s3);
+}
+
+/* Densité séance : gouttière de 4 px entre les lignes de séries. */
+.app-sets { display: grid; gap: var(--f-s1); }
+
+/* Pas de colonne RPE dans cette app : on récupère la largeur. */
+.f-setrow--nr .f-setrow__body { grid-template-columns: 24px 1fr 1fr 28px; }
+
+/* ---------------------------------------------------------------- champs */
+
+.app-field {
+  width: 100%;
+  min-height: var(--f-touch-lg);
+  padding: 0 var(--f-s4);
+  background: var(--f-ink-700);
+  border: var(--f-line);
+  border-radius: var(--f-r-md);
+  color: var(--f-ink-050);
+  font-family: var(--f-font-ui);
+  font-size: var(--f-t-body);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.app-field::placeholder { color: var(--f-ink-400); }
+.app-field:focus-visible { box-shadow: var(--f-focus); }
+
+.app-textarea {
+  padding: var(--f-s3) var(--f-s4);
+  min-height: var(--f-s10);
+  line-height: var(--f-lh-body);
+  resize: vertical;
+}
+
+/* ---------------------------------------------------------------- régularité */
+
+.app-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--f-s1);
+  height: var(--f-s10);
+}
+
+.app-bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--f-s1);
+}
+
+.app-bar__fill {
+  width: 100%;
+  min-height: 2px;
+  background: var(--f-ink-600);
+  border-radius: var(--f-r-sm);
+  transition: height var(--f-d4) var(--f-out);
+}
+.app-bar__fill--goal { background: var(--f-molten-500); }
+.app-bar__lbl { flex: 0 0 auto; }
+
+/* ---------------------------------------------------------------- sheet */
+
+.app-sheet-body { padding-bottom: var(--f-s2); }
+.app-sheet-body .f-row:last-child { border-bottom: 0; }
